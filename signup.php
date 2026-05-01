@@ -1,0 +1,3 @@
+<?php require_once __DIR__.'/includes/db.php'; require_once __DIR__.'/includes/auth.php'; if($_SERVER['REQUEST_METHOD']==='POST'){ $s=db()->prepare('INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)'); $s->execute([trim($_POST['name']),trim($_POST['email']),password_hash($_POST['password'], PASSWORD_DEFAULT),'user']); header('Location: /login.php'); exit; } $title='Signup'; include __DIR__.'/includes/header.php'; ?>
+<h1>Sign Up</h1><form method="post"><input name="name" required><input name="email" type="email" required><input name="password" type="password" required><button>Create account</button></form>
+<?php include __DIR__.'/includes/footer.php'; ?>
