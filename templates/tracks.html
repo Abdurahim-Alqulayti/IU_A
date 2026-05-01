@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}All Tracks — CodePath{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header" style="flex-direction:column;align-items:flex-start;gap:20px;">
+      <div>
+        <div class="tag" style="margin-bottom:12px;">{{ tracks|length }} Tracks Available</div>
+        <h1 style="font-size:40px;font-weight:800;">Learning Tracks</h1>
+        <p style="margin-top:8px;font-size:16px;">Choose your domain and start mastering it module by module.</p>
+      </div>
+      <div style="position:relative;width:100%;max-width:420px;">
+        <input type="text" id="track-search" placeholder="Search tracks…"
+               class="form-input"
+               style="padding-left:40px;" />
+        <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:14px;">🔍</span>
+      </div>
+    </div>
+
+    {% if tracks %}
+    <div class="tracks-grid">
+      {% for track in tracks %}
+      <a href="{{ url_for('main.track_detail', slug=track.slug) }}" class="track-card" data-color="{{ track.color }}" style="text-decoration:none;">
+        <div class="track-card__header">
+          <div class="track-card__icon">{{ track.icon }}</div>
+          {% if track.is_featured %}
+            <div class="tag tag--green">Featured</div>
+          {% endif %}
+        </div>
+        <div>
+          <div class="track-card__title">{{ track.name }}</div>
+          <p class="track-card__desc">{{ track.description or 'A structured learning path covering key concepts step by step.' }}</p>
+        </div>
+        <div class="track-card__footer">
+          <span>{{ track.module_count }} module{{ 's' if track.module_count != 1 }}</span>
+          <span class="track-card__footer-right">Explore →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">🗂</div>
+      <div class="empty-state__title">No tracks yet</div>
+      <p class="empty-state__sub">Check back soon — tracks are being added.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

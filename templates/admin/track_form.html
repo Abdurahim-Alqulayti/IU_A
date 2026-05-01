@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit' if track else 'New' }} Track — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1 class="admin-page-title">{{ 'Edit Track' if track else 'New Track' }}</h1>
+  <a href="{{ url_for('admin.tracks') }}" class="btn btn--ghost">← Back</a>
+</div>
+
+<div style="max-width:600px;">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px;">
+    <form action="{{ url_for('admin.edit_track', track_id=track.id) if track else url_for('admin.new_track') }}"
+          method="POST" data-ajax-form data-success-msg="{{ 'Track updated!' if track else 'Track created!' }}" data-reload="true">
+
+      <div class="form-group">
+        <label class="form-label" for="track-name">Track Name *</label>
+        <input type="text" id="track-name" name="name" class="form-input"
+               value="{{ track.name if track else '' }}" placeholder="e.g. Machine Learning" required />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group">
+          <label class="form-label" for="track-icon">Icon (emoji)</label>
+          <input type="text" id="track-icon" name="icon" class="form-input"
+                 value="{{ track.icon if track else '💻' }}" placeholder="💻" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="track-color">Accent Color</label>
+          <input type="color" id="track-color" name="color" class="form-input"
+                 value="{{ track.color if track else '#6366f1' }}" style="height:42px;cursor:pointer;" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="track-desc">Description</label>
+        <textarea id="track-desc" name="description" class="form-textarea"
+                  placeholder="Brief description of what this track covers…">{{ track.description if track else '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-checkbox">
+          <input type="checkbox" name="is_featured" value="1"
+                 {{ 'checked' if track and track.is_featured else '' }} />
+          <span style="font-size:14px;color:var(--text-2);">Feature this track on the home page</span>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button type="submit" class="btn btn--primary">
+          {{ 'Save Changes' if track else 'Create Track' }}
+        </button>
+        <a href="{{ url_for('admin.tracks') }}" class="btn btn--ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

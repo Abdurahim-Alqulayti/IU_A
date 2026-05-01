@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — CodePath{% endblock %}
+
+{% block footer %}{% endblock %}{# no footer in lesson view #}
+
+{% block content %}
+<div class="lesson-layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="lesson-sidebar">
+    <div class="lesson-sidebar__header">
+      <div class="lesson-sidebar__track">
+        <a href="{{ url_for('main.track_detail', slug=module.track.slug) }}"
+           style="color:var(--text-3);text-decoration:none;">{{ module.track.name }}</a>
+      </div>
+      <div class="lesson-sidebar__module">{{ module.code }}: {{ module.title }}</div>
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);font-family:var(--font-mono);margin-bottom:6px;">
+          <span>Progress</span>
+          <span id="lesson-progress-pct">{{ progress_pct }}%</span>
+        </div>
+        <div class="progress-bar progress-bar--lg">
+          <div class="progress-bar__fill" id="lesson-progress-fill" style="width:{{ progress_pct }}%;"></div>
+        </div>
+      </div>
+    </div>
+
+    {% for l in lessons %}
+    <div class="lesson-nav-item {{ 'active' if l.id == lesson.id else '' }}"
+         data-lesson-id="{{ l.id }}"
+         data-href="{{ url_for('main.lesson', lesson_id=l.id) }}"
+         onclick="window.location.href=this.dataset.href">
+      <span class="lesson-nav-item__num">{{ loop.index }}</span>
+      <span>{{ l.title }}</span>
+    </div>
+    {% endfor %}
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <main>
+    <div class="lesson-content">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a href="{{ url_for('main.tracks') }}">Tracks</a>
+        <span class="breadcrumb__sep">/</span>
+        <a href="{{ url_for('main.track_detail', slug=module.track.slug) }}">{{ module.track.name }}</a>
+        <span class="breadcrumb__sep">/</span>
+        <a href="{{ url_for('main.module_detail', module_id=module.id) }}">{{ module.code }}</a>
+        <span class="breadcrumb__sep">/</span>
+        <span>Lesson {{ loop.index if loop is defined else '' }}</span>
+      </nav>
+
+      <div class="tag tag--purple" style="margin-bottom:16px;">{{ module.code }}</div>
+      <h1>{{ lesson.title }}</h1>
+
+      <!-- Lesson Body -->
+      <div style="margin-top:28px;">
+        {{ lesson.content | safe if lesson.content else '<p style="color:var(--text-3);">Content coming soon.</p>' }}
+      </div>
+
+      <!-- Nav Buttons -->
+      <div class="lesson-nav-btns">
+        {% if prev_lesson %}
+          <a href="{{ url_for('main.lesson', lesson_id=prev_lesson.id) }}" class="btn btn--secondary">
+            ← {{ prev_lesson.title }}
+          </a>
+        {% else %}
+          <a href="{{ url_for('main.module_detail', module_id=module.id) }}" class="btn btn--ghost">
+            ← Back to Module
+          </a>
+        {% endif %}
+
+        {% if next_lesson %}
+          <a href="{{ url_for('main.lesson', lesson_id=next_lesson.id) }}" class="btn btn--primary">
+            Next: {{ next_lesson.title }} →
+          </a>
+        {% else %}
+          <a href="{{ url_for('main.dashboard') }}" class="btn btn--primary">
+            ✓ Module Complete — View Dashboard
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window._lessonProgress = {
+    moduleId: {{ module.id }},
+    lessonId: {{ lesson.id }}
+  };
+</script>
+{% endblock %}

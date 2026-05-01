@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CodePath — CS Learning Platform{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}Structured computer science learning tracks{% endblock %}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="{{ url_for('main.home') }}" class="nav__logo">
+      Code<span>Path</span>
+    </a>
+    <ul class="nav__links">
+      <li><a href="{{ url_for('main.home') }}">Home</a></li>
+      <li><a href="{{ url_for('main.tracks') }}">Tracks</a></li>
+      {% if current_user.is_authenticated %}
+        <li><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+      {% endif %}
+    </ul>
+    <div class="nav__actions">
+      {% if current_user.is_authenticated %}
+        <div class="nav__avatar" title="{{ current_user.name }}">
+          {{ current_user.name[0].upper() }}
+          <div class="nav__dropdown">
+            <a href="{{ url_for('main.profile') }}">⚙ Profile</a>
+            <a href="{{ url_for('main.dashboard') }}">📊 Dashboard</a>
+            {% if current_user.is_admin() %}
+              <a href="{{ url_for('admin.dashboard') }}">🛡 Admin Panel</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}">→ Sign Out</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn--ghost btn--sm">Sign In</a>
+        <a href="{{ url_for('auth.signup') }}" class="btn btn--primary btn--sm">Get Started</a>
+      {% endif %}
+      <button class="nav__menu-toggle" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Flash Messages ── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div style="position:fixed;top:72px;right:16px;z-index:150;display:flex;flex-direction:column;gap:8px;">
+      {% for cat, msg in messages %}
+        <div class="alert alert--{{ 'success' if cat == 'success' else 'danger' if cat == 'danger' else 'info' }}">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Page Content ── -->
+<div class="page-wrapper">
+  {% block content %}{% endblock %}
+</div>
+
+<!-- ── Footer ── -->
+{% block footer %}
+<footer class="footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div>
+        <div class="footer__logo">Code<span style="background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Path</span></div>
+        <p class="footer__desc">Structured computer science learning for the next generation of developers.</p>
+      </div>
+      <div>
+        <div class="footer__col-title">Learning</div>
+        <ul class="footer__links">
+          <li><a href="{{ url_for('main.tracks') }}">All Tracks</a></li>
+          <li><a href="{{ url_for('main.home') }}#articles">Articles</a></li>
+          {% if current_user.is_authenticated %}
+          <li><a href="{{ url_for('main.dashboard') }}">My Progress</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <div class="footer__col-title">Account</div>
+        <ul class="footer__links">
+          {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('main.profile') }}">Profile</a></li>
+            <li><a href="{{ url_for('auth.logout') }}">Sign Out</a></li>
+          {% else %}
+            <li><a href="{{ url_for('auth.login') }}">Sign In</a></li>
+            <li><a href="{{ url_for('auth.signup') }}">Sign Up</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <div class="footer__col-title">Platform</div>
+        <ul class="footer__links">
+          <li><a href="#">About</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2025 CodePath. Built for CS students.</span>
+      <span style="font-family:var(--font-mono);font-size:11px;">v1.0.0</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+<div class="toast-container" id="toast-container"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

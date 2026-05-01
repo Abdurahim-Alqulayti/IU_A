@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ track.name }} — CodePath{% endblock %}
+
+{% block content %}
+<!-- ── Track Hero ── -->
+<section style="padding:60px 0 40px;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="{{ url_for('main.tracks') }}">Tracks</a>
+      <span class="breadcrumb__sep">/</span>
+      <span>{{ track.name }}</span>
+    </nav>
+    <div style="display:flex;align-items:flex-start;gap:24px;">
+      <div style="width:72px;height:72px;background:var(--bg-3);border:1px solid var(--border-2);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;">
+        {{ track.icon }}
+      </div>
+      <div>
+        <h1 style="font-size:36px;margin-bottom:8px;">{{ track.name }}</h1>
+        <p style="font-size:16px;max-width:600px;">{{ track.description or '' }}</p>
+        <div style="display:flex;gap:12px;margin-top:16px;">
+          <span class="tag">{{ modules|length }} Modules</span>
+          {% if current_user.is_authenticated and user_progress %}
+            {% set track_avg = (user_progress.values()|sum / user_progress|length)|round(1) %}
+            <span class="tag tag--green">{{ track_avg }}% Complete</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Modules List ── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-header__title">Modules</h2>
+        <div class="section-header__sub">// follow in order for best results</div>
+      </div>
+    </div>
+
+    {% if modules %}
+    <div class="modules-list">
+      {% for module in modules %}
+      {% set pct = user_progress.get(module.id, 0) %}
+      <a href="{{ url_for('main.module_detail', module_id=module.id) }}" class="module-card">
+        <div class="module-card__code">{{ module.code }}</div>
+        <div class="module-card__info">
+          <div class="module-card__title">{{ module.title }}</div>
+          <div class="module-card__meta">{{ module.lesson_count }} lesson{{ 's' if module.lesson_count != 1 }}</div>
+          {% if module.description %}
+            <p style="font-size:13px;color:var(--text-3);margin-top:4px;">{{ module.description }}</p>
+          {% endif %}
+        </div>
+        {% if current_user.is_authenticated %}
+        <div class="module-card__progress">
+          <span class="progress-label">{{ pct }}%</span>
+          <div class="progress-bar" style="width:100px;">
+            <div class="progress-bar__fill" data-pct="{{ pct }}" style="width:{{ pct }}%;"></div>
+          </div>
+          {% if pct >= 100 %}
+            <span class="tag tag--green" style="font-size:10px;">✓ Done</span>
+          {% elif pct > 0 %}
+            <span class="tag" style="font-size:10px;">In Progress</span>
+          {% endif %}
+        </div>
+        {% else %}
+        <span style="color:var(--text-3);font-size:20px;">→</span>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">📦</div>
+      <div class="empty-state__title">No modules yet</div>
+      <p class="empty-state__sub">Modules are being added to this track.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

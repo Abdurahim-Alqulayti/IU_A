@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}CodePath — Learn Computer Science{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero__eyebrow">Structured CS Education</div>
+    <h1 class="hero__title">
+      Master Computer<br>Science <em>Step by Step</em>
+    </h1>
+    <p class="hero__subtitle">
+      Follow expertly designed learning tracks covering Machine Learning,
+      Python, SQL, Cybersecurity, and more — at your own pace.
+    </p>
+    <div class="hero__actions">
+      <a href="{{ url_for('main.tracks') }}" class="btn btn--primary btn--lg">Explore Tracks</a>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.signup') }}" class="btn btn--secondary btn--lg">Create Free Account</a>
+      {% else %}
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn--secondary btn--lg">My Dashboard</a>
+      {% endif %}
+    </div>
+    <div class="hero__stats">
+      <div>
+        <div class="hero__stat-value">{{ total_tracks }}+</div>
+        <div class="hero__stat-label">Learning Tracks</div>
+      </div>
+      <div>
+        <div class="hero__stat-value">50+</div>
+        <div class="hero__stat-label">Modules</div>
+      </div>
+      <div>
+        <div class="hero__stat-value">200+</div>
+        <div class="hero__stat-label">Lessons</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Featured Tracks ── -->
+{% if featured_tracks %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-header__title">Featured Tracks</h2>
+        <div class="section-header__sub">// handpicked learning paths</div>
+      </div>
+      <a href="{{ url_for('main.tracks') }}" class="btn btn--secondary btn--sm">View All →</a>
+    </div>
+    <div class="tracks-grid">
+      {% for track in featured_tracks %}
+      <a href="{{ url_for('main.track_detail', slug=track.slug) }}" class="track-card" data-color="{{ track.color }}" style="text-decoration:none;">
+        <div class="track-card__header">
+          <div class="track-card__icon">{{ track.icon }}</div>
+          <div>
+            <div class="tag">{{ track.module_count }} modules</div>
+          </div>
+        </div>
+        <div>
+          <div class="track-card__title">{{ track.name }}</div>
+          <p class="track-card__desc">{{ track.description or 'A structured learning path for this domain.' }}</p>
+        </div>
+        <div class="track-card__footer">
+          <span>{{ track.module_count }} modules</span>
+          <span class="track-card__footer-right">Start Track →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── How It Works ── -->
+<section class="section" style="background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-header__title">How It Works</h2>
+        <div class="section-header__sub">// your learning journey</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;">
+      {% for step in [
+        ('01', '🗺', 'Pick a Track', 'Choose a learning domain like Machine Learning, Python, or SQL.'),
+        ('02', '📦', 'Follow Modules', 'Each track has numbered modules taking you from basics to advanced.'),
+        ('03', '📖', 'Read Lessons', 'Structured lesson content designed for clear, progressive learning.'),
+        ('04', '📊', 'Track Progress', 'Your dashboard shows completion rates across all tracks.')
+      ] %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:16px;right:20px;font-family:var(--font-mono);font-size:11px;color:var(--border-2);font-weight:700;font-size:28px;">{{ step[0] }}</div>
+        <div style="font-size:28px;margin-bottom:12px;">{{ step[1] }}</div>
+        <div style="font-size:16px;font-weight:700;font-family:var(--font-display);margin-bottom:8px;">{{ step[2] }}</div>
+        <p style="font-size:14px;color:var(--text-3);line-height:1.6;">{{ step[3] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Latest Articles ── -->
+{% if latest_articles %}
+<section class="section" id="articles">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-header__title">Latest Articles</h2>
+        <div class="section-header__sub">// from the community</div>
+      </div>
+    </div>
+    <div class="articles-grid">
+      {% for art in latest_articles %}
+      <a href="{{ url_for('main.article', slug=art.slug) }}" class="article-card" style="text-decoration:none;">
+        <div class="article-card__date">{{ art.created_at.strftime('%b %d, %Y') }}</div>
+        <div class="article-card__title">{{ art.title }}</div>
+        <p class="article-card__summary">{{ art.summary or '' }}</p>
+        <span class="article-card__link">Read Article →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── CTA ── -->
+{% if not current_user.is_authenticated %}
+<section class="section--sm" style="background:var(--bg-2);border-top:1px solid var(--border);">
+  <div class="container" style="text-align:center;">
+    <h2 style="font-size:36px;margin-bottom:12px;">Start Learning Today</h2>
+    <p style="margin-bottom:28px;font-size:16px;">Free to join. No credit card required.</p>
+    <a href="{{ url_for('auth.signup') }}" class="btn btn--primary btn--lg">Create Your Free Account</a>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

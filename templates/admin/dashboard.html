@@ -1,0 +1,77 @@
+{% extends "admin/base.html" %}
+{% block title %}Admin Dashboard — CodePath{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <h1 class="admin-page-title">Admin Dashboard</h1>
+  <span class="tag tag--orange">🛡 Admin</span>
+</div>
+
+<!-- Stats -->
+<div class="dashboard-stats" style="margin-bottom:40px;">
+  <div class="stat-card" style="--stat-color:var(--accent);">
+    <div class="stat-card__label">Total Users</div>
+    <div class="stat-card__value">{{ stats.users }}</div>
+    <div class="stat-card__sub">registered accounts</div>
+  </div>
+  <div class="stat-card" style="--stat-color:var(--accent-2);">
+    <div class="stat-card__label">Tracks</div>
+    <div class="stat-card__value">{{ stats.tracks }}</div>
+    <div class="stat-card__sub">learning tracks</div>
+  </div>
+  <div class="stat-card" style="--stat-color:var(--accent-3);">
+    <div class="stat-card__label">Modules</div>
+    <div class="stat-card__value">{{ stats.modules }}</div>
+    <div class="stat-card__sub">across all tracks</div>
+  </div>
+  <div class="stat-card" style="--stat-color:var(--accent-warm);">
+    <div class="stat-card__label">Lessons</div>
+    <div class="stat-card__value">{{ stats.lessons }}</div>
+    <div class="stat-card__sub">total lesson content</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:40px;">
+  <a href="{{ url_for('admin.new_track') }}" class="btn btn--secondary" style="justify-content:flex-start;gap:10px;">
+    <span style="font-size:18px;">🗺</span> New Track
+  </a>
+  <a href="{{ url_for('admin.new_module') }}" class="btn btn--secondary" style="justify-content:flex-start;gap:10px;">
+    <span style="font-size:18px;">📦</span> New Module
+  </a>
+  <a href="{{ url_for('admin.new_lesson') }}" class="btn btn--secondary" style="justify-content:flex-start;gap:10px;">
+    <span style="font-size:18px;">📖</span> New Lesson
+  </a>
+  <a href="{{ url_for('admin.new_article') }}" class="btn btn--secondary" style="justify-content:flex-start;gap:10px;">
+    <span style="font-size:18px;">📰</span> New Article
+  </a>
+</div>
+
+<!-- Recent Users -->
+<div>
+  <h2 style="font-size:18px;margin-bottom:16px;">Recent Users</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Email</th><th>Role</th><th>Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in recent_users %}
+        <tr>
+          <td style="color:var(--text);font-weight:500;">{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="tag {{ 'tag--orange' if user.is_admin() else '' }}">
+              {{ user.role }}
+            </span>
+          </td>
+          <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CodePath{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-header">
+    <div class="tag" style="margin-bottom:12px;">Your Progress</div>
+    <h1 style="font-size:36px;">Welcome back, {{ current_user.name.split()[0] }}</h1>
+    <p>Here's an overview of your learning progress across all tracks.</p>
+  </div>
+
+  <!-- ── Stats ── -->
+  {% set total_started = track_progress|length %}
+  {% set total_avg = (track_progress.values()|map(attribute='total_pct')|list|sum / total_started)|round(1) if total_started else 0 %}
+  {% set completed = track_progress.values()|selectattr('total_pct', 'ge', 100)|list|length %}
+
+  <div class="dashboard-stats">
+    <div class="stat-card" style="--stat-color:var(--accent);">
+      <div class="stat-card__label">Tracks In Progress</div>
+      <div class="stat-card__value" data-counter="{{ total_started }}">0</div>
+      <div class="stat-card__sub">active learning paths</div>
+    </div>
+    <div class="stat-card" style="--stat-color:var(--accent-3);">
+      <div class="stat-card__label">Avg Completion</div>
+      <div class="stat-card__value" data-counter="{{ total_avg }}">0%</div>
+      <div class="stat-card__sub">across all tracks</div>
+    </div>
+    <div class="stat-card" style="--stat-color:var(--accent-2);">
+      <div class="stat-card__label">Tracks Completed</div>
+      <div class="stat-card__value" data-counter="{{ completed }}">0</div>
+      <div class="stat-card__sub">100% finished</div>
+    </div>
+  </div>
+
+  <!-- ── Track Progress ── -->
+  {% if track_progress %}
+  <h2 style="font-size:22px;margin-bottom:20px;">Track Progress</h2>
+
+  {% for tid, data in track_progress.items() %}
+  <div class="dashboard-track">
+    <div class="dashboard-track__header">
+      <div style="font-size:28px;">{{ data.track.icon }}</div>
+      <div class="dashboard-track__info">
+        <div class="dashboard-track__title">{{ data.track.name }}</div>
+        <div style="font-size:13px;color:var(--text-3);font-family:var(--font-mono);">
+          {{ data.modules|length }} module{{ 's' if data.modules|length != 1 }} tracked
+        </div>
+      </div>
+      <div class="dashboard-track__pct">{{ data.total_pct }}%</div>
+    </div>
+    <div class="progress-bar progress-bar--lg" style="margin-bottom:20px;">
+      <div class="progress-bar__fill" data-pct="{{ data.total_pct }}" style="width:{{ data.total_pct }}%;"></div>
+    </div>
+    <div class="modules-list">
+      {% for item in data.modules %}
+      <a href="{{ url_for('main.module_detail', module_id=item.module.id) }}" class="module-card" style="padding:14px 20px;">
+        <div class="module-card__code">{{ item.module.code }}</div>
+        <div class="module-card__info">
+          <div class="module-card__title">{{ item.module.title }}</div>
+        </div>
+        <div class="module-card__progress">
+          <span class="progress-label">{{ item.pct }}%</span>
+          <div class="progress-bar" style="width:80px;">
+            <div class="progress-bar__fill" data-pct="{{ item.pct }}" style="width:{{ item.pct }}%;"></div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div style="margin-top:16px;">
+      <a href="{{ url_for('main.track_detail', slug=data.track.slug) }}" class="btn btn--secondary btn--sm">
+        Continue Track →
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">🚀</div>
+    <div class="empty-state__title">No progress yet</div>
+    <p class="empty-state__sub">Start a track to see your progress here.</p>
+    <a href="{{ url_for('main.tracks') }}" class="btn btn--primary">Browse Tracks</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

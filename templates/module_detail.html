@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ module.code }}: {{ module.title }} — CodePath{% endblock %}
+
+{% block content %}
+<section style="padding:48px 0 32px;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="{{ url_for('main.tracks') }}">Tracks</a>
+      <span class="breadcrumb__sep">/</span>
+      <a href="{{ url_for('main.track_detail', slug=module.track.slug) }}">{{ module.track.name }}</a>
+      <span class="breadcrumb__sep">/</span>
+      <span>{{ module.code }}</span>
+    </nav>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;">
+      <span class="tag tag--purple" style="font-size:13px;">{{ module.code }}</span>
+      <h1 style="font-size:32px;">{{ module.title }}</h1>
+    </div>
+    {% if module.description %}
+      <p style="font-size:15px;max-width:640px;">{{ module.description }}</p>
+    {% endif %}
+    <div style="margin-top:12px;" class="tag">{{ lessons|length }} Lesson{{ 's' if lessons|length != 1 }}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-header__title">Lessons</h2>
+        <div class="section-header__sub">// read in order</div>
+      </div>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn--primary btn--sm">Sign In to Track Progress</a>
+      {% endif %}
+    </div>
+
+    {% if lessons %}
+    <div class="modules-list">
+      {% for lesson in lessons %}
+      <a href="{{ url_for('main.lesson', lesson_id=lesson.id) }}" class="module-card">
+        <div class="module-card__code" style="background:rgba(124,92,252,0.1);color:var(--accent-2);border-color:rgba(124,92,252,0.2);">
+          {{ loop.index }}
+        </div>
+        <div class="module-card__info">
+          <div class="module-card__title">{{ lesson.title }}</div>
+        </div>
+        <span style="color:var(--text-3);font-size:20px;">→</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if current_user.is_authenticated %}
+      <div style="margin-top:32px;">
+        <a href="{{ url_for('main.lesson', lesson_id=lessons[0].id) }}" class="btn btn--primary btn--lg">
+          Start Module →
+        </a>
+      </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">📖</div>
+      <div class="empty-state__title">No lessons yet</div>
+      <p class="empty-state__sub">Lessons are being added to this module.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
